@@ -30,3 +30,49 @@ export function advance(s: Session, count: number, now: number): Session {
   return s.index === count - 1 ? { ...stopped, complete: true } : { ...stopped, index: s.index + 1, movementElapsed: 0, startedAt: s.startedAt === null ? null : now };
 }
 export function clock(ms: number) { const seconds = Math.ceil(Math.max(0, ms) / 1000); return `${Math.floor(seconds / 60).toString().padStart(2, '0')}:${(seconds % 60).toString().padStart(2, '0')}`; }
+export function autoAdvance(
+  session: Session,
+  movements: Movement[],
+  now: number
+): Session {
+  // Paused and completed sessions stay unchanged.
+  if (session.startedAt === null || session.complete) {
+    return session;
+  }
+  
+  const elapsed = times(session, now);
+  let index = session.index;
+  let movementElapsed = elapsed.movement;
+  
+  if (movementElapsed < movements[index].minutes * 60000) {
+    return session;
+  }
+  
+  while (movementElapsed >= movements[index].minutes * 60000) {
+    const duration = movements[index].minutes * 60000;
+    
+    if (index === movements.length - 1) {
+      // Stop at the exact end, excluding time after class finished.
+      const overtime = movementElapsed - duration;
+      
+      return {
+        index,
+        elapsed: Math.max(0, elapsed.total - overtime),
+        movementElapsed: duration,
+        startedAt: null,
+        complete: true
+      };
+    }
+    
+    movementElapsed -= duration;
+    index++;
+  }
+  
+  return {
+    index,
+    elapsed: elapsed.total,
+    movementElapsed,
+    startedAt: now,
+    complete: false
+  };
+}

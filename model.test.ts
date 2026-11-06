@@ -10,3 +10,31 @@ test('finish freezes clocks and start cannot restart completed session',()=>{let
 test('invalid integration or saved data rejected',()=>{for(const minutes of [0,-1,NaN,1.5,241])assert.throws(()=>validatePlan({...defaultPlan,periodMinutes:minutes}));assert.throws(()=>validatePlan({...defaultPlan,movements:[defaultPlan.movements[0],defaultPlan.movements[0]]}));assert.throws(()=>validatePlan(null));});
 test('validation clones input and permits planned time mismatch',()=>{const p=validatePlan({...defaultPlan,periodMinutes:45});p.movements[0].minutes=4;assert.equal(defaultPlan.movements[0].minutes,3);});
 test('clock rounds up, clamps, and supports long periods',()=>{assert.equal(clock(1),'00:01');assert.equal(clock(-1),'00:00');assert.equal(clock(7200000),'120:00');});
+
+import { readRecovery } from './recovery.ts';
+const recovery = (session = newSession(), savedAt = 100000) => JSON.stringify({ version:1, savedAt, plan:defaultPlan, session, student:true });
+test('running recovery includes reload time without advancing phases',()=>{
+  const restored = readRecovery(recovery(toggle(newSession(),1000)),200000)!;
+  assert.equal(restored.session.index,0);
+  assert.deepEqual(times(restored.session,200000),{total:199000,movement:199000});
+  assert.equal(restored.student,true);
+});
+test('paused and completed recovery stay frozen',()=>{
+  let s=toggle(toggle(newSession(),1000),31000);
+  assert.deepEqual(times(readRecovery(recovery(s),200000)!.session,200000),{total:30000,movement:30000});
+  for(let i=0;i<5;i++)s=advance(s,5,40000);
+  assert.equal(readRecovery(recovery(s),200000)!.session.complete,true);
+});
+test('recovery rejects corrupt, expired, future and out-of-range state',()=>{
+  for(const raw of ['bad', '{}', recovery(newSession(),0), recovery(newSession(),999999999), recovery({...newSession(),index:5}), recovery({...newSession(),elapsed:-1}), recovery({...newSession(),startedAt:200000})]) {
+    assert.equal(readRecovery(raw,50000000),null);
+  }
+  assert.equal(readRecovery(recovery({...newSession(),index:5}),100001),null);
+  assert.equal(readRecovery(recovery({...newSession(),elapsed:-1}),100001),null);
+  assert.equal(readRecovery(recovery({...newSession(),startedAt:200000}),100001),null);
+});
+test('recovery retains the exact phase plan independently of presets',()=>{
+ const p=structuredClone(defaultPlan);p.movements=p.movements.slice(0,2);
+ const raw=JSON.stringify({version:1,savedAt:100000,plan:p,session:{...newSession(),index:1},student:false});
+ assert.equal(readRecovery(raw,100100)!.plan.movements.length,2);
+});
