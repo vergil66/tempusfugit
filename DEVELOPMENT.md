@@ -215,7 +215,7 @@ The immediate Passage relationship is display coexistence. Do not assume shared 
 | Stage | Outcome and completion evidence |
 | --- | --- |
 | 1. Reconcile baseline | Decide intended automatic/manual default; align README and browser checks; add tests for automatic catch-up, completion, mode changes, and recovery through the UI |
-| 2. Projection strip | Deliver the requested shallow view using existing live state; verify with a real classroom display |
+| 2. Projection strip | Deliver the requested shallow view using existing live state; verify with a real classroom display | Done
 | 3. Responsive movements | Define and test live duration changes and regather/resume semantics without losing total elapsed time |
 | 4. Optional pedagogical metadata | Trial purpose/practice labels and, only if useful, movement-specific sound expectations; preserve free-text flexibility and migrate saved plans explicitly |
 | 5. Threshold adapter | Define and validate a one-way plan contract; verify standalone operation when the source is unavailable |
