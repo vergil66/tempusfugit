@@ -36,13 +36,37 @@ Kelly Gallagher and Penny Kittle's *180 Days: Two Teachers and the Quest to Enga
 
 These are a source example, not the app's defaults or universal prescriptions. The design implication is to protect recurring opportunities to read, write, study, create, and share while allowing teachers to adapt the rhythm to their classes.
 
+
 ### No More Telling as Teaching
 
-The supplied pages 48–51 and 58–60 emphasize predictable routines, modeling, peer learning, sustained work, and reflection. Figure 3-4 presents opening, minilesson/microlecture, work time, catch and release, and debriefing. The accompanying discussion explicitly allows different entry points and cycles that span more than one class period.
+**Bibliographic reference**
 
-For Tempus Fugit, this supports brief instruction followed by meaningful work, optional regathering when needs emerge, and opportunities to articulate learning. A completed countdown is not evidence that students have finished learning. Neither elapsed time nor microphone amplitude measures engagement or understanding.
+Tovani, Cris, and Elizabeth Birr Moje. *No More Telling as Teaching: Less Lecture, More Engaged Learning*. Heinemann, 2017. First edition, published April 12, 2017. Part of the *Not This, But That* series, with Ellin Oliver Keene and Nell K. Duke also credited.
 
-The author, edition, and full bibliographic details of *No More Telling as Teaching* were not established by the supplied pages and remain to be added from a title/copyright page. The page references above are to the user's photographs.
+**Pedagogical contribution**
+
+The book provides a flexible model of student engagement that shifts the classroom's emphasis from extended teacher explanation to meaningful student work.
+
+The supplied pages (48–51, 58–60) describe an instructional cycle:
+
+1. **Opening:** Establish purpose, learning targets, and expectations.
+2. **Minilesson or microlecture:** Provide concise instruction and modeling.
+3. **Work time:** Protect sustained opportunities for independent and collaborative thinking.
+4. **Catch and release:** Briefly regather students when emerging needs warrant intervention, then return them to work.
+5. **Debriefing:** Make learning visible through reflection, conversation, and synthesis.
+
+The cycle is a planning and reflection framework, not a prescribed sequence. It may begin at different points, repeat within a lesson, or extend across multiple class periods.
+
+**Implications for Tempus Fugit**
+
+- Instructional movements represent purposes, not merely countdown intervals.
+- The largest portion of instructional time should generally support meaningful student engagement.
+- Teachers retain authority to pause, extend, shorten, or redirect movements.
+- Catch-and-release interventions should eventually be possible without destroying the continuity of the larger work session.
+- Time elapsed does not measure learning achieved.
+- Room noise should not be interpreted as a direct measure of engagement or classroom quality.
+
+The application should support the teacher's responsiveness rather than impose rigid compliance with an instructional schedule.
 
 ### Two complementary dimensions — proposed vocabulary
 
@@ -230,11 +254,12 @@ Update this file and the README when behavior changes. Record implementation evi
 - What window arrangement best supports the bottom-quarter display? Separate-window synchronization is not implemented.
 - Does movement-specific sound feedback improve instruction without becoming a compliance signal?
 - What exact Threshold export contract and Passage display boundary should be supported?
-- What author/edition details complete the citation for *No More Telling as Teaching*?
 
 ## Source register
 
-1. [Classroom Time Architecture](https://chatgpt.com/c/6aed1db8-6108-83ea-8f56-a6ee6bc87892): user identification of the two books; project synthesis; eight attached images reviewed directly (`IMG_2437.jpeg`–`IMG_2444.jpeg`). The last image contains *180 Days*, p. 26; the others contain *No More Telling as Teaching*, pp. 48–51 and 58–60. Temporary image-cache paths are deliberately not treated as durable repository assets.
+
+1. **Classroom Time Architecture:** User-supplied photographs from *180 Days: Two Teachers and the Quest to Engage and Empower Adolescents* (Gallagher and Kittle) and *No More Telling as Teaching: Less Lecture, More Engaged Learning* (Tovani and Moje, 2017). The former informs recurring classroom practices and sample time allocations; the latter informs the flexible student-engagement cycle. The project synthesis and accompanying discussion distinguish source terminology from proposed Tempus Fugit design vocabulary.
+
 2. [Design Classroom Projection View](https://chatgpt.com/c/6ac19ac6-9720-83e9-a310-8e9d6e47aa30): explicit user requirements for the bottom-quarter classroom display and focused implementation approach.
 3. [Classroom Decibel Meter Apps](https://chatgpt.com/c/6ac01563-8180-83e9-b755-873e3f6b9d59): local-only prototype scope and preference for economical development with user-led classroom testing.
 4. Local Tempus Fugit files listed in the architecture table, plus `README.md`; inspected November 5, 2026. Source behavior takes precedence over conflicting prose when describing this checkout.
