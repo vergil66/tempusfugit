@@ -2,7 +2,20 @@ import { RECOVERY_KEY, readRecovery } from './recovery';
 import './style.css';
 import { mountRoomLevel } from './room-level';
 import { version } from './package.json';
-import { defaultPlan, validatePlan, newSession, times, toggle, advance, autoAdvance, clock, type ClassPlan } from './model';
+import {
+  defaultPlan,
+  validatePlan,
+  newSession,
+  times,
+  toggle,
+  advance,
+  autoAdvance,
+  clock,
+  movementDuration,
+  adjustMovementDuration,
+  type ClassPlan
+} from './model';
+
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const escape = (s: string) => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
 let plan = structuredClone(defaultPlan), session = newSession(), student = false, storageMessage = '';
@@ -118,6 +131,54 @@ autoButton.onclick = () => {
   renderClock();
 };
 
+// Live movement adjustments belong to Teacher View only.
+const timeControls = document.createElement('div');
+timeControls.className = 'time-adjust-controls teacher-only';
+
+timeControls.innerHTML = `
+  <span class="time-adjust-label">ADJUST CURRENT MOVEMENT</span>
+  <button id="subtract-minute" type="button"
+    aria-label="Shorten current movement by one minute">
+    − 1 min
+  </button>
+  <span id="live-duration" role="status"></span>
+  <button id="add-minute" type="button"
+    aria-label="Extend current movement by one minute">
+    + 1 min
+  </button>
+`;
+
+document.querySelector('.controls')!.append(timeControls);
+
+function changeMovementTime(change: number) {
+  // Settle any automatic transition before changing time.
+  renderClock();
+  
+  if (session.complete) return;
+  
+  const movement = plan.movements[session.index];
+  
+  try {
+    session = adjustMovementDuration(
+      session,
+      movement,
+      change,
+      Date.now()
+    );
+    
+    renderClock();
+    persistSession(true);
+  } catch (error) {
+    $('control-note').textContent =
+      error instanceof Error
+        ? error.message
+        : 'Unable to adjust movement time.';
+  }
+}
+
+$('subtract-minute').onclick = () => changeMovementTime(-1);
+$('add-minute').onclick = () => changeMovementTime(1);
+
 updateAutoButton();
 
 function renderPlan() {
@@ -153,7 +214,9 @@ function renderClock() {
   // Sound the ending chime before changing phases.
   const current = plan.movements[session.index];
   const before = times(session, now);
-  checkChime(current.minutes * 60000 - before.movement);
+  checkChime(
+    movementDuration(session, current) * 60000 - before.movement
+  );
   
   // Carry any elapsed extra time into the next phase.
   if (automatic) {
@@ -166,8 +229,48 @@ function renderClock() {
   const m = plan.movements[session.index];
   const next = plan.movements[session.index + 1];
   const t = times(session, now);
-  const remaining = m.minutes * 60000 - t.movement;
+  const liveMinutes = movementDuration(session, m);
+  const remaining = liveMinutes * 60000 - t.movement;
   const totalRemaining = plan.periodMinutes * 60000 - t.total;
+  
+  // Show the live allocation without altering the saved plan.
+  const adjusted = liveMinutes !== m.minutes;
+  
+  $('live-duration').textContent = adjusted
+    ? `${liveMinutes} min · planned ${m.minutes}`
+    : `${liveMinutes} min`;
+  
+  const minus = $<HTMLButtonElement>('subtract-minute');
+  const plus = $<HTMLButtonElement>('add-minute');
+  
+  minus.disabled =
+    session.complete ||
+    liveMinutes <= 1 ||
+    (liveMinutes - 1) * 60000 < t.movement;
+  
+  plus.disabled =
+    session.complete ||
+    liveMinutes >= 240;
+  
+  // Keep both agenda displays synchronized with live durations.
+  document.querySelectorAll('#rhythm li').forEach((row, i) => {
+    const duration = row.querySelector('strong');
+    
+    if (duration) {
+      duration.textContent =
+        `${movementDuration(session, plan.movements[i])} min`;
+    }
+  });
+  
+  document.querySelectorAll('#projection-rhythm li').forEach((row, i) => {
+    const duration = row.querySelector('.projection-step-duration');
+    
+    if (duration) {
+      duration.textContent =
+        `${movementDuration(session, plan.movements[i])}m`;
+    }
+  });
+  
   document.documentElement.style.setProperty('--movement',m.color);
   document.documentElement.style.setProperty('--next-color', !session.complete && next ? next.color : '#263d33');
   $('movement-number').textContent = `MOVEMENT ${String(session.index+1).padStart(2,'0')} / ${String(plan.movements.length).padStart(2,'0')}`;
@@ -178,7 +281,8 @@ function renderClock() {
   $('clock-caption').textContent = session.complete?'CLASS COMPLETE':remaining<=0?`WRAP UP · ${clock(-remaining)} over · advance when ready`:'REMAINING IN THIS MOVEMENT';
   $('total-countdown').textContent = clock(totalRemaining);
   $('period-caption').textContent = totalRemaining<=0?`Period ended · ${clock(-totalRemaining)} over`:session.complete?'Class finished. See you next time.':'A little structure. Room to learn.';
-  $('movement-progress').style.width = `${Math.min(100,t.movement/(m.minutes*60000)*100)}%`;
+  $('movement-progress').style.width =
+    `${Math.min(100, t.movement / (liveMinutes * 60000) * 100)}%`;
   $('projection-movement').textContent =
     session.complete ? 'Class complete' : m.title;
     $('projection-instruction').textContent =
@@ -192,7 +296,7 @@ function renderClock() {
   $('projection-movement-progress').style.width =
     `${session.complete
       ? 100
-      : Math.min(100, t.movement / (m.minutes * 60000) * 100)
+      : Math.min(100, t.movement / (liveMinutes * 60000) * 100)
     }%`;
   $('period-progress').style.width = `${Math.min(100,t.total/(plan.periodMinutes*60000)*100)}%`;
   $('next-title').textContent = session.complete?'Ready for a new class':next?.title ?? 'A moment to reflect';
@@ -679,7 +783,14 @@ try {
       : 'Projection View ↗';
     // A phase that expired during reload must not replay an old chime.
     chimeIndex = session.index;
-    chimePlayed = times(session, Date.now()).movement >= plan.movements[session.index].minutes * 60000;
+    
+    chimePlayed =
+      times(session, Date.now()).movement >=
+      movementDuration(
+        session,
+        plan.movements[session.index]
+      ) * 60000;
+    
     const notice = document.createElement('div');
     notice.className = 'recovery-notice';
     notice.setAttribute('role', 'status');
