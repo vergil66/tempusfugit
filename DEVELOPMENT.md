@@ -267,3 +267,185 @@ Update this file and the README when behavior changes. Record implementation evi
 6. Sibling repository `../passage/DEVELOPMENT.md`, opening history and version table: Passage's purpose and Crossing rename. Its implementation was not audited here.
 
 Conversation links may require access to the user's ChatGPT account. This register describes the sources actually reviewed; it is not a claim that all historical project conversations were exhaustively searched.
+
+
+---
+
+## Development milestone — November 27, 2026
+
+### v0.4 — Classroom Projection and Responsive Timing
+
+Completed prior to the v0.5 development branch.
+
+The existing classroom timing model supports responsive
+movement duration adjustments while preserving elapsed
+classroom time and the original class plan.
+
+Verified baseline:
+
+- 26 automated tests passed.
+- TypeScript compilation passed.
+- Vite production build passed.
+- Session recovery preserves movement adjustments.
+- Automatic movement advancement respects adjusted durations.
+
+### v0.5 — The Autonomous School Day
+
+**Guiding principle:**
+
+The clock shows the shape of the lesson without controlling
+the lesson.
+
+**Development philosophy:**
+
+Engage · Reduce · Persist
+
+Tempus Fugit is developing two complementary dimensions
+of time:
+
+1. School Day Clock — anchored to the computer's local
+wall clock and configured bell schedules.
+2. Classroom Clock — responsive to instructional movements
+and teacher decisions.
+
+The School Day Clock does not automatically mutate the
+existing classroom session. Pausing instructional time
+does not pause the school day.
+
+### v0.5a — Bell Schedule Engine
+
+Status: Implemented and locally verified.
+
+Development branch: `v0.5-autonomous-day`
+
+New files:
+
+- `schedule.ts`
+- `schedule.test.ts`
+
+Modified configuration:
+
+- `package.json`
+- `tsconfig.json`
+
+No existing classroom application source files were changed.
+
+#### Data contract
+
+The version 1 SchoolCalendar contains:
+
+- Named bell schedules with stable IDs.
+- Ordered scheduled blocks with stable IDs.
+- Recurring weekday assignments.
+- Date-specific schedule overrides.
+- Explicit null assignments representing no school.
+
+Scheduled blocks support:
+
+- Class
+- Lunch
+- Passing
+- Other
+
+Times use local 24-hour HH:mm notation.
+
+Date-specific overrides take precedence over recurring
+weekday assignments. Unassigned weekdays have no
+scheduled school day.
+
+#### Automatic school-day construction
+
+The engine generates:
+
+- A 20-minute before-school block.
+- Passing periods from unscheduled gaps.
+- A 20-minute after-school block.
+
+Explicitly scheduled passing periods are preserved.
+Adjacent scheduled blocks do not generate additional
+passing periods.
+
+Internally generated block IDs use a reserved @ prefix.
+
+#### Timing engine
+
+The getSchoolDayState() function determines:
+
+- Applicable bell schedule.
+- Current school-day status.
+- Current block.
+- Next block.
+- Elapsed milliseconds.
+- Remaining milliseconds.
+- Complete daily block sequence.
+
+School-day states:
+
+- noSchool
+- notStarted
+- active
+- finished
+
+Scheduled boundaries use inclusive start times and
+exclusive end times.
+
+The engine recalculates its state from the supplied local
+date and time rather than accumulating timer ticks.
+
+This supports opening the application during an active
+period, browser refreshes, background throttling, and
+recalculation after computer sleep.
+
+The engine has no browser, storage, DOM, microphone,
+network, or classroom-session dependencies.
+
+#### Verification
+
+November 27, 2026:
+
+- 26 existing classroom tests passed.
+- 45 new schedule tests passed.
+- 71 total tests passed.
+- Zero test failures.
+- TypeScript compilation passed.
+- Vite production build passed.
+- Production asset hashes unchanged from v0.4.
+
+Tests include validation, weekday resolution, date-specific
+overrides, holidays, weekends, split classes, passing
+periods, countdown precision, exact bell boundaries,
+time jumps, and calendar immutability.
+
+#### Current limitations
+
+- No Schedule Editor yet.
+- No school-calendar persistence yet.
+- No actual school bell schedules bundled.
+- No Projection View integration yet.
+- No association between periods and class presets.
+- Holidays require explicit calendar overrides.
+- Before-school and after-school buffers are fixed
+at 20 minutes.
+- Unscheduled gaps are interpreted as passing periods.
+- Overnight schedules are outside the current scope.
+
+The current user-facing classroom experience is unchanged.
+
+### Remaining v0.5 roadmap
+
+| Version | Scope | Status |
+| --- | --- | --- |
+| v0.5a | Schedule model, validation, timing engine | Verified |
+| v0.5b | Schedule Editor, local persistence, JSON exchange | Next |
+| v0.5c | Autonomous countdowns and Projection View integration | Planned |
+| v0.5d | Between Bells content | Planned |
+
+Future possibilities:
+
+- Associate class presets with scheduled periods.
+- Preserve instructional continuity across split periods.
+- Support editable Between Bells content.
+- Explore appropriate Threshold integration.
+
+All development remains local-first. No accounts,
+external databases, or network services are required.
