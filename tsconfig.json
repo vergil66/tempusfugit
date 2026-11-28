@@ -17,6 +17,7 @@
   "include": [
     "main.ts",
     "model.ts",
-    "schedule.ts"
+    "schedule.ts",
+    "schedule-storage.ts"
   ]
 }

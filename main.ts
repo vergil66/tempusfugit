@@ -1,6 +1,7 @@
 import { RECOVERY_KEY, readRecovery } from './recovery';
 import './style.css';
 import { mountRoomLevel } from './room-level';
+import { mountScheduleEditor } from './schedule-editor';
 import { version } from './package.json';
 import {
   defaultPlan,
@@ -102,6 +103,9 @@ const autoButton = document.createElement('button');
 autoButton.type = 'button';
 autoButton.id = 'auto-advance';
 document.querySelector('.preset-bar')!.append(autoButton);
+mountScheduleEditor(
+  document.querySelector<HTMLElement>('.preset-bar')!
+);
 
 function updateAutoButton() {
   autoButton.textContent = automatic

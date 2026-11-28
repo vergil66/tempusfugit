@@ -60,7 +60,7 @@ footer { flex-wrap: wrap; }
    Classroom Projection View
    A shallow status strip using the same live class session.
    --------------------------------------------------------- */
-    
+
 .projection-view {
   display: none;
 }
@@ -246,22 +246,22 @@ footer { flex-wrap: wrap; }
   margin: 0;
   padding: 5px clamp(6px, .8vw, 12px);
   gap: 6px;
-  
+
   border: 1px solid color-mix(
     in srgb,
     var(--row-color) 20%,
     #fffef9
   );
-  
+
   border-left: 4px solid var(--row-color);
   border-radius: 6px;
-  
+
   background: color-mix(
     in srgb,
     var(--row-color) 7%,
     #fffef9
   );
-  
+
   color: #536056;
 }
 
@@ -279,13 +279,13 @@ footer { flex-wrap: wrap; }
   opacity: 1;
   color: var(--row-color);
   font-weight: 750;
-  
+
   background: color-mix(
     in srgb,
     var(--row-color) 17%,
     #fffef9
   );
-  
+
   outline: 2px solid var(--row-color);
   outline-offset: -2px;
 }
@@ -324,7 +324,7 @@ footer { flex-wrap: wrap; }
       minmax(180px, .9fr)
       minmax(130px, .7fr);
   }
-  
+
   .projection-class-block {
     display: none;
   }
@@ -338,18 +338,18 @@ footer { flex-wrap: wrap; }
   .student header {
     height: 36px;
   }
-  
+
   .student main {
     height: calc(100vh - 36px);
     padding-top: 6px;
     padding-bottom: 5px;
   }
-  
+
   .projection-kicker,
   .projection-step-number {
     display: none;
   }
-  
+
   .projection-rhythm li {
     min-height: 25px;
   }
@@ -359,7 +359,7 @@ footer { flex-wrap: wrap; }
   .projection-rhythm {
     display: none;
   }
-  
+
   .student .projection-view {
     grid-template-rows: 1fr;
   }
@@ -370,7 +370,7 @@ footer { flex-wrap: wrap; }
   color: #536056;
   font-size: clamp(11px, 3.5vh, 17px);
   line-height: 1.2;
-  
+
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -415,4 +415,230 @@ footer { flex-wrap: wrap; }
   .time-adjust-controls {
     justify-content: flex-start;
   }
+}
+
+/* =========================================
+   School Day Editor — v0.5b
+   ========================================= */
+
+#school-day-editor {
+  max-width: 760px;
+}
+
+#school-day-editor select {
+  width: 100%;
+  font: inherit;
+  color: #263d33;
+  background: #fffefa;
+  border: 1px solid #bdc7b8;
+  border-radius: 6px;
+  padding: 10px;
+}
+
+#school-day-editor select:focus-visible {
+  outline: 3px solid #32617f;
+  outline-offset: 3px;
+}
+
+.school-day-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.school-day-buffer {
+  background: #eef0e7;
+  border: 1px solid #d5dccc;
+  border-radius: 7px;
+  color: #667360;
+  padding: 12px;
+  margin: 16px 0;
+  font-size: 12px;
+}
+
+.school-day-block {
+  background: #fffefa;
+  margin: 12px 0;
+  padding-bottom: 12px;
+}
+
+.school-day-time-row {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(0, 1fr)
+    minmax(0, 1fr);
+  gap: 12px;
+}
+
+.school-day-remove {
+  font-size: 11px;
+  padding: 7px 10px;
+}
+
+#school-day-error {
+  color: #a02d29;
+}
+
+#school-day-notice {
+  color: #755027;
+}
+
+#school-day-error:empty,
+#school-day-notice:empty {
+  display: none;
+}
+
+@media (max-width: 500px) {
+  .school-day-time-row {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .school-day-time-row label:last-child {
+    grid-column: 1 / -1;
+  }
+
+  #school-day-editor .dialog-actions {
+    flex-wrap: wrap;
+  }
+}
+
+/* Weekly School Rhythm — v0.5b.4 */
+
+.school-day-weekly {
+  border-top: 1px solid #d5dccc;
+  margin-top: 28px;
+  padding-top: 20px;
+}
+
+.school-day-weekly h3 {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: 23px;
+  font-weight: 400;
+}
+
+.school-day-weekly > p {
+  color: #667360;
+  margin-bottom: 18px;
+}
+
+.school-day-weekday {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0;
+}
+
+.school-day-weekday span {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+@media (max-width: 500px) {
+  .school-day-weekday {
+    grid-template-columns: 90px minmax(0, 1fr);
+    gap: 8px;
+  }
+}
+
+/* Schedule Exceptions — v0.5b.5 */
+
+.school-day-exceptions {
+  border-top: 1px solid #d5dccc;
+  margin-top: 28px;
+  padding-top: 20px;
+}
+
+.school-day-exceptions h3 {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: 23px;
+  font-weight: 400;
+}
+
+.school-day-exceptions > p {
+  color: #667360;
+  margin-bottom: 18px;
+}
+
+.school-day-exception {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(0, 1.4fr)
+    auto;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0;
+}
+
+.school-day-exception input,
+.school-day-exception select {
+  min-width: 0;
+}
+
+.school-day-exception button {
+  font-size: 12px;
+  padding: 10px;
+}
+
+.school-day-empty {
+  color: #667360;
+  font-style: italic;
+}
+
+#school-day-add-exception {
+  margin-top: 10px;
+}
+
+@media (max-width: 500px) {
+  .school-day-exception {
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .school-day-exception button {
+    grid-column: 1 / -1;
+    justify-self: end;
+  }
+}
+
+/* Calendar Portability — v0.5b.6 */
+
+.school-day-portability {
+  border-top: 1px solid #d5dccc;
+  margin-top: 28px;
+  padding-top: 20px;
+}
+
+.school-day-portability h3 {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: 23px;
+  font-weight: 400;
+}
+
+.school-day-portability > p {
+  color: #667360;
+}
+
+.school-day-file-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.school-day-file-tools button {
+  flex: 1;
+}
+
+#school-day-file {
+  display: none;
 }

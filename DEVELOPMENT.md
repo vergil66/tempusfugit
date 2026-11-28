@@ -271,6 +271,73 @@ Conversation links may require access to the user's ChatGPT account. This regist
 
 ---
 
+### v0.5b — School Calendar Editor and Persistence
+
+November 27, 2026
+
+Status: Implemented and browser-tested.
+
+#### New capabilities
+
+- Create, edit, duplicate, and delete bell schedules.
+- Configure scheduled block titles, types, and times.
+- Assign bell schedules to weekdays.
+- Configure date-specific schedule exceptions.
+- Explicitly designate dates as No School.
+- Save calendars in browser-local storage.
+- Import and export complete calendars as JSON.
+- Preserve unsaved changes in an independent editor draft.
+- Validate calendar data before saving or importing.
+- Protect existing calendar data from invalid imports.
+
+#### New files
+
+- schedule-storage.ts
+- schedule-storage.test.ts
+- schedule-editor.ts
+
+#### Modified files
+
+- main.ts
+- style.css
+- tsconfig.json
+
+#### Architectural decisions
+
+- Native HTML dialog using direct DOM rendering.
+- No additional dependencies.
+- School calendar storage remains independent of class
+presets and classroom session recovery.
+- Opening the School Day Editor does not intentionally
+pause or reset instructional timing.
+- Import replaces the calendar draft, not saved storage.
+- Explicit saving is required to persist imported changes.
+- Export includes the current calendar draft.
+- JSON import size is limited to 2 MB.
+- Date-specific exceptions take precedence over weekday
+assignments.
+
+#### Verification
+
+- 23 additional persistence and JSON exchange tests.
+- 94 total automated tests at the last verified build.
+- Bell Schedule Editor browser-tested by the developer.
+- Weekly schedule assignments confirmed working.
+- Schedule Exceptions interface added.
+- JSON import and export confirmed working.
+- No new dependencies introduced.
+
+#### Remaining limitations
+
+- School calendar is not yet connected to live countdowns.
+- Date exceptions are configured individually.
+- No automatic association with class presets.
+- No cross-device synchronization.
+- No external school calendar integrations.
+
+The next milestone is v0.5c, connecting the school-day
+timing engine to the live application and Projection View.
+------------------------------------------------------------
 ## Development milestone — November 27, 2026
 
 ### v0.4 — Classroom Projection and Responsive Timing
